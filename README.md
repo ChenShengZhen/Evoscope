@@ -631,11 +631,8 @@ project/
 If you use EvoScope in your research, please cite:
 
 ```bibtex
-@software{evoscope2024,
-  title = {EvoScope: Comparative Genomics Enrichment and Visualization Toolkit},
-  author = {EvoScope Team},
-  year = {2024},
-  url = {https://github.com/yourusername/evoscope}
+@software{evoscope2026,
+  title = {EvoScope: Comparative Genomic Enrichment and depletion Analysis Framework}
 }
 ```
 
