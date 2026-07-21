@@ -3,96 +3,96 @@
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**EvoScope** 是一个专为比较基因组学设计的 GO (Gene Ontology) 富集分析与多物种趋势可视化工具包。它能够从多个物种的蛋白质组数据出发，进行超几何富集检验，并生成一系列交互式可视化图表，帮助研究者直观比较不同物种在特定生物学通路中的演化趋势。
+**EvoScope** is a GO (Gene Ontology) enrichment analysis and multi-species trend visualization toolkit designed for comparative genomics. Starting from the proteome data of multiple species, it performs hypergeometric enrichment tests and generates a suite of interactive visualizations, helping researchers intuitively compare the evolutionary trends of different species across specific biological pathways.
 
 ---
 
-## 目录
+## Table of Contents
 
-- [功能概览](#功能概览)
-- [安装](#安装)
-- [输入数据准备](#输入数据准备)
-- [快速开始](#快速开始)
-- [模块详解与工作流](#模块详解与工作流)
-  - [Part 1: GO 富集与避离分析](#part-1-go-富集与避离分析)
-  - [Part 2: 物种趋势比例柱状图](#part-2-物种趋势比例柱状图)
-  - [Part 3: 奇数比分布折线图](#part-3-奇数比分布折线图)
-  - [Part 4: GO 通路层次树](#part-4-go-通路层次树)
-  - [Part 5: 生物学桑基图](#part-5-生物学桑基图)
-  - [Part 6: 多物种雷达图](#part-6-多物种雷达图)
-  - [Part 7: 层次聚类分析](#part-7-层次聚类分析)
-- [配置文件 conf.py](#配置文件-confpy)
-- [一键运行完整流程](#一键运行完整流程)
-- [输出文件说明](#输出文件说明)
-- [常见问题](#常见问题)
-- [引用](#引用)
-
----
-
-## 功能概览
-
-EvoScope 包含 7 个核心分析模块，覆盖从原始数据到最终可视化的完整流程：
-
-| 模块 | 功能 | 输出格式 |
-|------|------|----------|
-| **Part 1** | GO 富集/避离超几何检验 + 富集评分 (ES) | CSV |
-| **Part 2** | 各物种 enrichment/avoidance 趋势比例柱状图 | HTML (交互式) |
-| **Part 3** | 各物种 Odd Ratio 分布折线图 | HTML (交互式) |
-| **Part 4** | 基于分类层级的 GO 通路树形图 | HTML / PNG |
-| **Part 5** | 物种分类层级间基因流动的桑基图 | HTML (交互式) |
-| **Part 6** | 多物种多 GO term 雷达图 | HTML (交互式) |
-| **Part 7** | 基于 GO 富集模式的物种层次聚类 | PDF |
+- [Feature Overview](#feature-overview)
+- [Installation](#installation)
+- [Input Data Preparation](#input-data-preparation)
+- [Quick Start](#quick-start)
+- [Module Details & Workflow](#module-details--workflow)
+  - [Part 1: GO Enrichment & Avoidance Analysis](#part-1-go-enrichment--avoidance-analysis)
+  - [Part 2: Species Trend Proportion Bar Chart](#part-2-species-trend-proportion-bar-chart)
+  - [Part 3: Odds Ratio Distribution Line Chart](#part-3-odds-ratio-distribution-line-chart)
+  - [Part 4: GO Pathway Hierarchical Tree](#part-4-go-pathway-hierarchical-tree)
+  - [Part 5: Biological Sankey Diagram](#part-5-biological-sankey-diagram)
+  - [Part 6: Multi-Species Radar Chart](#part-6-multi-species-radar-chart)
+  - [Part 7: Hierarchical Clustering Analysis](#part-7-hierarchical-clustering-analysis)
+- [Configuration File conf.py](#configuration-file-confpy)
+- [Run the Full Pipeline in One Command](#run-the-full-pipeline-in-one-command)
+- [Output File Description](#output-file-description)
+- [FAQ](#faq)
+- [Citation](#citation)
 
 ---
 
-## 安装
+## Feature Overview
 
-### 环境要求
+EvoScope consists of 7 core analysis modules covering the complete workflow from raw data to final visualization:
+
+| Module | Function | Output Format |
+|--------|------|----------|
+| **Part 1** | GO enrichment/avoidance hypergeometric test + Enrichment Score (ES) | CSV |
+| **Part 2** | Enrichment/avoidance trend proportion bar chart per species | HTML (interactive) |
+| **Part 3** | Odds Ratio distribution line chart per species | HTML (interactive) |
+| **Part 4** | GO pathway tree diagram based on taxonomic hierarchy | HTML / PNG |
+| **Part 5** | Sankey diagram of gene flow across taxonomic levels | HTML (interactive) |
+| **Part 6** | Multi-species, multi-GO term radar chart | HTML (interactive) |
+| **Part 7** | Species hierarchical clustering based on GO enrichment patterns | PDF |
+
+---
+
+## Installation
+
+### Requirements
 
 - Python >= 3.8
-- 操作系统: Linux / macOS / Windows (WSL 推荐)
+- Operating System: Linux / macOS / Windows (WSL recommended)
 
-### 从源码安装
+### Install from Source
 
 ```bash
-# 克隆仓库
+# Clone the repository
 git clone https://github.com/yourusername/evoscope.git
 cd evoscope
 
-# 创建虚拟环境 (推荐)
+# Create a virtual environment (recommended)
 python -m venv venv
 source venv/bin/activate  # Linux/macOS
 # venv\Scripts\activate  # Windows
 
-# 安装依赖
+# Install dependencies
 pip install -r requirements.txt
 
-# 安装 EvoScope 包
+# Install the EvoScope package
 pip install -e .
 ```
 
-### 依赖列表
+### Dependency List
 
-| 包名 | 版本 | 用途 |
+| Package | Version | Purpose |
 |------|------|------|
-| biopython | >=1.81 | FASTA 文件解析 |
-| numpy | >=1.24.0 | 数值计算 |
-| pandas | >=2.0.0 | 数据处理 |
-| pyecharts | >=2.0.0 | 交互式可视化 |
-| scipy | >=1.10.0 | 超几何分布检验 |
-| scikit-learn | >=1.3.0 | 数据标准化 |
-| matplotlib | >=3.7.0 | 静态图表绘制 |
-| tqdm | >=4.65.0 | 进度条显示 |
+| biopython | >=1.81 | FASTA file parsing |
+| numpy | >=1.24.0 | Numerical computation |
+| pandas | >=2.0.0 | Data processing |
+| pyecharts | >=2.0.0 | Interactive visualization |
+| scipy | >=1.10.0 | Hypergeometric distribution test |
+| scikit-learn | >=1.3.0 | Data standardization |
+| matplotlib | >=3.7.0 | Static plotting |
+| tqdm | >=4.65.0 | Progress bar display |
 
 ---
 
-## 输入数据准备
+## Input Data Preparation
 
-在开始分析之前，你需要准备以下 4 类输入文件：
+Before starting the analysis, you need to prepare the following 4 types of input files:
 
-### 1. 物种蛋白质 FASTA 文件 (`pep/` 目录)
+### 1. Species Protein FASTA Files (`pep/` directory)
 
-每个物种一个 `.fasta` 文件，文件名即为物种名（不含扩展名）。
+One `.fasta` file per species; the filename (without extension) is the species name.
 
 ```
 pep/
@@ -102,7 +102,7 @@ pep/
 └── ...
 ```
 
-FASTA 格式示例：
+FASTA format example:
 
 ```fasta
 >AT1G01010.1 | NAC domain containing protein 1
@@ -111,22 +111,22 @@ MAFSGSKSSLFPLHPSAASSVPRPIVTSEA...
 MVSKIVKQLLQDSIIVSDSNRLVLSDC...
 ```
 
-**注意**：基因 ID 必须取 `>` 后第一个空格前的字符串（如 `AT1G01010.1`），该 ID 需与注释文件中的 `query` 列严格匹配。
+**Note**: The gene ID must be the string before the first space following `>` (e.g., `AT1G01010.1`), and this ID must strictly match the `query` column in the annotation file.
 
-### 2. EggNOG 注释文件 (`eggnog/merge.emapper.annotations`)
+### 2. EggNOG Annotation File (`eggnog/merge.emapper.annotations`)
 
-由 [eggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper) 生成的注释结果文件。文件以 `##` 开头的行为注释，以单个 `#` 开头的行为表头，后续为数据行。
+The annotation result file generated by [eggNOG-mapper](https://github.com/eggnogdb/eggnog-mapper). Lines beginning with `##` are comments, lines beginning with a single `#` are headers, followed by data rows.
 
-**关键列说明**：
+**Key column descriptions**:
 
-| 列名 | 说明 | EvoScope 中使用 |
+| Column Name | Description | Usage in EvoScope |
 |------|------|----------------|
-| `query` | 基因/蛋白质 ID | ✅ 必需 |
-| `GOs` | GO 注释（多个以逗号分隔） | ✅ 默认分析列 |
-| `KEGG_ko` | KEGG 同源基因 | 可选 |
-| `Description` | 功能描述 | 可选 |
+| `query` | Gene/protein ID | ✅ Required |
+| `GOs` | GO annotations (multiple, comma-separated) | ✅ Default analysis column |
+| `KEGG_ko` | KEGG ortholog gene | Optional |
+| `Description` | Functional description | Optional |
 
-示例片段：
+Example snippet:
 
 ```
 ## eggNOG-mapper v2.1.12
@@ -135,38 +135,38 @@ AT1G01010.1     3702.AT1G01010.1        1.8e-289        802.0   ...     GO:00056
 AT1G01020.1     3702.AT1G01020.1        4.1e-245        686.5   ...     GO:0005829,GO:0006629,GO:0016021    ko:K15003       ARV1 family protein
 ```
 
-### 3. 物种分类信息表 (`info_datadownload.tsv`)
+### 3. Species Taxonomy Table (`info_datadownload.tsv`)
 
-TSV 格式文件，定义物种的分类层级关系。**必须包含以下列**：
+A TSV-format file defining the taxonomic hierarchy of species. **Must contain the following columns**:
 
-| 列名 | 说明 | 示例 |
+| Column Name | Description | Example |
 |------|------|------|
-| `species` | 物种名（必须与 FASTA 文件名一致） | `Arabidopsis_thaliana` |
-| `family_e_1` | 第一级分类（如：目 Order） | `Brassicales` |
-| `family_e_2` | 第二级分类（如：科 Family） | `Brassicaceae` |
-| `family_e_3` | 第三级分类（如：属 Genus） | `Arabidopsis` |
+| `species` | Species name (must match the FASTA filename) | `Arabidopsis_thaliana` |
+| `family_e_1` | First-level taxonomy (e.g., Order) | `Brassicales` |
+| `family_e_2` | Second-level taxonomy (e.g., Family) | `Brassicaceae` |
+| `family_e_3` | Third-level taxonomy (e.g., Genus) | `Arabidopsis` |
 
-可选列：
+Optional columns:
 
-| 列名 | 说明 |
+| Column Name | Description |
 |------|------|
-| `中文名` | 物种中文名（用于 Sankey 图） |
-| `family_1` | 第一级分类中文名 |
-| `family_2` | 第二级分类中文名 |
-| `family_3` | 第三级分类中文名 |
-| `分类` | 分类备注 |
+| `中文名` | Chinese name of the species (used in Sankey diagram) |
+| `family_1` | First-level taxonomy (Chinese name) |
+| `family_2` | Second-level taxonomy (Chinese name) |
+| `family_3` | Third-level taxonomy (Chinese name) |
+| `分类` | Taxonomy notes |
 
-### 4. GO 本体文件 (`go-basic.obo`)
+### 4. GO Ontology File (`go-basic.obo`)
 
-从 [Gene Ontology 官网](http://geneontology.org/docs/download-ontology/) 下载的 OBO 格式本体文件，用于将 GO ID 映射为可读的 GO term 名称。
+The OBO-format ontology file downloaded from the [Gene Ontology website](http://geneontology.org/docs/download-ontology/), used to map GO IDs to human-readable GO term names.
 
 ```bash
 wget http://purl.obolibrary.org/obo/go/go-basic.obo
 ```
 
-### 可选：目标 GO Term 列表 (`GO_term.txt`)
+### Optional: Target GO Term List (`GO_term.txt`)
 
-每行一个 GO term 名称（用于 Part 6 雷达图）：
+One GO term name per line (used in the Part 6 radar chart):
 
 ```
 lignin metabolic process
@@ -174,9 +174,9 @@ flavonoid biosynthetic process
 response to oxidative stress
 ```
 
-### 可选：目标物种列表 (`species_term.txt`)
+### Optional: Target Species List (`species_term.txt`)
 
-每行一个物种名（用于 Part 6 雷达图）：
+One species name per line (used in the Part 6 radar chart):
 
 ```
 Arabidopsis_thaliana
@@ -186,53 +186,53 @@ Zea_mays
 
 ---
 
-## 快速开始
+## Quick Start
 
-### 单步运行
+### Run a Single Step
 
 ```bash
-# Part 1: 富集分析
+# Part 1: Enrichment analysis
 python -m evoscope.part1_enrichment_analysis \
   --anno eggnog/merge.emapper.annotations \
   --folder_path pep \
   --species_family info_datadownload.tsv \
   --column GOs
 
-# Part 2: 趋势比例柱状图
+# Part 2: Trend proportion bar chart
 python -m evoscope.part2_species_trend_bar --path result
 
-# Part 3: Odd Ratio 分布
+# Part 3: Odds Ratio distribution
 python -m evoscope.part3_species_trend_line --path result
 
-# Part 4: GO 通路树
+# Part 4: GO pathway tree
 python -m evoscope.part4_pathway_tree \
   --path result \
   --obo go-basic.obo \
   --species_info info_datadownload.tsv \
   --go_term "lignin metabolic process"
 
-# Part 5: 桑基图
+# Part 5: Sankey diagram
 python -m evoscope.part5_sankey_diagram \
   --path result \
   --obo go-basic.obo \
   --species_info info_datadownload.tsv \
   --go_term "lignin metabolic process"
 
-# Part 6: 雷达图
+# Part 6: Radar chart
 python -m evoscope.part6_radar_plot \
   --path result \
   --go_term GO_term.txt \
   --species_term species_term.txt \
   --output radar_output.html
 
-# Part 7: 层次聚类
+# Part 7: Hierarchical clustering
 python -m evoscope.part7_hierarchical_clustering \
   --path result \
   --batch species \
   --n_colors 16
 ```
 
-### 一键运行全部
+### Run All in One Command
 
 ```bash
 python -m evoscope.run_pipeline \
@@ -247,283 +247,283 @@ python -m evoscope.run_pipeline \
 
 ---
 
-## 模块详解与工作流
+## Module Details & Workflow
 
-### Part 1: GO 富集与避离分析
+### Part 1: GO Enrichment & Avoidance Analysis
 
-**脚本**: `part1_enrichment_analysis.py`
+**Script**: `part1_enrichment_analysis.py`
 
-**功能**: 这是整个流程的核心分析模块。它执行以下操作：
+**Function**: This is the core analysis module of the entire workflow. It performs the following operations:
 
-1. **读取 FASTA 文件**：从 `pep/` 目录中读取所有物种的蛋白质序列，提取基因 ID。
-2. **合并物种分类信息**：将基因 ID 与 `info_datadownload.tsv` 中的分类层级关联。
-3. **读取注释数据**：解析 EggNOG 注释文件，提取基因与 GO term 的对应关系。
-4. **生成分组 GO 表**：按 `family_e_1`, `family_e_2`, `family_e_3`, `species` 四个层级分别生成 GO 统计表。
-5. **超几何检验**：对每个分组中的每个 GO term，计算：
-   - **富集 (enrichment)**：该 GO term 在目标组中的出现频率是否显著高于背景
-   - **避离 (avoidance)**：该 GO term 在目标组中的出现频率是否显著低于背景
-   - **不显著 (not significant)**：无显著差异
-6. **计算富集评分 (ES)**：综合 p 值、Odds Ratio 和基因支持数计算加权评分。
+1. **Read FASTA files**: Reads protein sequences of all species from the `pep/` directory and extracts gene IDs.
+2. **Merge species taxonomy info**: Associates gene IDs with the taxonomic hierarchy in `info_datadownload.tsv`.
+3. **Read annotation data**: Parses the EggNOG annotation file to extract the correspondence between genes and GO terms.
+4. **Generate grouped GO tables**: Generates GO statistics tables separately for the four levels: `family_e_1`, `family_e_2`, `family_e_3`, and `species`.
+5. **Hypergeometric test**: For each GO term in each group, computes:
+   - **Enrichment**: Whether the frequency of this GO term in the target group is significantly higher than the background
+   - **Avoidance**: Whether the frequency of this GO term in the target group is significantly lower than the background
+   - **Not significant**: No significant difference
+6. **Compute Enrichment Score (ES)**: Computes a weighted score combining p-value, Odds Ratio, and gene support count.
 
-**统计方法**: 超几何分布检验
+**Statistical method**: Hypergeometric distribution test
 
 ```
-背景基因总数: N
-背景中该 GO term 关联的基因数: M
-目标组的基因总数: n
-目标组中该 GO term 关联的基因数: m
+Total number of background genes: N
+Number of background genes associated with this GO term: M
+Total number of genes in the target group: n
+Number of genes in the target group associated with this GO term: m
 
-富集 p 值 = P(X >= m)   (右尾检验)
-避离 p 值 = P(X <= m)   (左尾检验)
+Enrichment p-value = P(X >= m)   (right-tailed test)
+Avoidance p-value = P(X <= m)   (left-tailed test)
 Odd Ratio = (m/n) / (M/N)
 ```
 
-**富集评分 (ES) 公式**:
+**Enrichment Score (ES) formula**:
 
 ```
-Sp     = -log10(p_enrichment + ε)                    # 显著性得分
-SOR    = log2(Odd Ratio + ε)                         # 比值比得分
-Sg     = log2(m + 1) / log2(max(m) + 1)              # 基因支持得分
+Sp     = -log10(p_enrichment + ε)                    # Significance score
+SOR    = log2(Odd Ratio + ε)                         # Odds ratio score
+Sg     = log2(m + 1) / log2(max(m) + 1)              # Gene support score
 
-ES     = wp × Sp_norm + wOR × SOR_norm + wg × Sg     # 综合富集评分
-ES*    = Sp × SOR × log2(m + 1)                      # 简化评分
+ES     = wp × Sp_norm + wOR × SOR_norm + wg × Sg     # Composite enrichment score
+ES*    = Sp × SOR × log2(m + 1)                      # Simplified score
 ```
 
-默认权重：`wp=0.5, wOR=0.3, wg=0.2`
+Default weights: `wp=0.5, wOR=0.3, wg=0.2`
 
-**命令行参数**:
+**Command-line arguments**:
 
-| 参数 | 默认值 | 说明 |
+| Parameter | Default | Description |
 |------|--------|------|
-| `--anno` | `eggnog/merge.emapper.annotations` | 注释文件路径 |
-| `--folder_path` | `pep` | FASTA 文件目录 |
-| `--species_family` | `info_datadownload.tsv` | 物种分类文件 |
-| `--column` | `GOs` | GO 注释列名 |
-| `--wp` | `0.5` | 显著性得分权重 |
-| `--wOR` | `0.3` | Odds Ratio 权重 |
-| `--wg` | `0.2` | 基因支持数权重 |
+| `--anno` | `eggnog/merge.emapper.annotations` | Annotation file path |
+| `--folder_path` | `pep` | FASTA file directory |
+| `--species_family` | `info_datadownload.tsv` | Species taxonomy file |
+| `--column` | `GOs` | GO annotation column name |
+| `--wp` | `0.5` | Significance score weight |
+| `--wOR` | `0.3` | Odds Ratio weight |
+| `--wg` | `0.2` | Gene support count weight |
 
-**输出文件**:
+**Output files**:
 
 ```
 result/
 ├── family_e_1/
-│   └── test.csv          # family_e_1 层级的富集结果
+│   └── test.csv          # Enrichment results at the family_e_1 level
 ├── family_e_2/
 │   └── test.csv
 ├── family_e_3/
 │   └── test.csv
 ├── species/
-│   └── test.csv          # 物种层级的富集结果 (Part 2-7 的输入)
-├── family_e_1.csv        # GO 统计中间文件
+│   └── test.csv          # Enrichment results at the species level (input for Parts 2-7)
+├── family_e_1.csv        # GO statistics intermediate file
 ├── family_e_2.csv
 ├── family_e_3.csv
 └── species.csv
 ```
 
-`test.csv` 列说明：
+`test.csv` column descriptions:
 
-| 列名 | 说明 |
+| Column Name | Description |
 |------|------|
-| `species` | 分组/物种名 |
-| `GO_term` | GO ID (如 GO:0009809) |
-| `N_total_genes` | 背景基因总数 |
-| `M_total_genes` | 背景中该 GO 关联基因数 |
-| `n_species_genes` | 目标组基因总数 |
-| `m_species_genes` | 目标组中该 GO 关联基因数 |
-| `p_enrichment` | 富集 p 值 |
-| `p_avoidance` | 避离 p 值 |
-| `trend` | 判定结果: enrichment / avoidance / not significant |
-| `Expectation` | 期望基因数 |
-| `Odd ratio` | 比值比 |
-| `Sp` / `Sp_norm` | 显著性原始分 / 归一化分 |
-| `SOR` / `SOR_norm` | OR 原始分 / 归一化分 |
-| `Sg` | 基因支持分 |
-| `ES` | 综合富集评分 |
-| `ES_star` | 简化富集评分 |
+| `species` | Group/species name |
+| `GO_term` | GO ID (e.g., GO:0009809) |
+| `N_total_genes` | Total number of background genes |
+| `M_total_genes` | Number of background genes associated with this GO |
+| `n_species_genes` | Total number of genes in the target group |
+| `m_species_genes` | Number of genes in the target group associated with this GO |
+| `p_enrichment` | Enrichment p-value |
+| `p_avoidance` | Avoidance p-value |
+| `trend` | Result classification: enrichment / avoidance / not significant |
+| `Expectation` | Expected gene count |
+| `Odd ratio` | Odds ratio |
+| `Sp` / `Sp_norm` | Raw significance score / normalized score |
+| `SOR` / `SOR_norm` | Raw OR score / normalized score |
+| `Sg` | Gene support score |
+| `ES` | Composite enrichment score |
+| `ES_star` | Simplified enrichment score |
 
 ---
 
-### Part 2: 物种趋势比例柱状图
+### Part 2: Species Trend Proportion Bar Chart
 
-**脚本**: `part2_species_trend_bar.py`
+**Script**: `part2_species_trend_bar.py`
 
-**功能**: 读取 Part 1 的物种层级结果，统计每个物种中 `enrichment` / `avoidance` / `not significant` 三种趋势的数量和比例，生成交互式 HTML 柱状图。
+**Function**: Reads the species-level results from Part 1, counts the number and proportion of the three trends (`enrichment` / `avoidance` / `not significant`) for each species, and generates an interactive HTML bar chart.
 
-**图表特征**:
-- 左 Y 轴：GO term 数量（柱状）
-- 右 Y 轴：比例（橙色柱状）
-- 三个子图分别展示 avoidance、not significant、enrichment
-- 支持拖拽布局
-- 可导出 PNG（白色背景，3x 分辨率）
+**Chart features**:
+- Left Y-axis: GO term count (bars)
+- Right Y-axis: proportion (orange bars)
+- Three subplots display avoidance, not significant, and enrichment respectively
+- Supports drag-and-drop layout
+- Exportable to PNG (white background, 3x resolution)
 
-**命令行参数**:
+**Command-line arguments**:
 
-| 参数 | 默认值 | 说明 |
+| Parameter | Default | Description |
 |------|--------|------|
-| `--path` | `result` | 结果根目录 |
+| `--path` | `result` | Results root directory |
 
-**输出**: `result/species_trend_three_modules_with_ratio.html`
+**Output**: `result/species_trend_three_modules_with_ratio.html`
 
 ---
 
-### Part 3: 奇数比分布折线图
+### Part 3: Odds Ratio Distribution Line Chart
 
-**脚本**: `part3_species_trend_line.py`
+**Script**: `part3_species_trend_line.py`
 
-**功能**: 分析各物种 Odd Ratio 的分布特征。将 Odd Ratio 按 0.1 为间隔分箱（0~5.0 以及 >5.0），统计每个区间内的 GO term 数量，生成面积填充折线图。
+**Function**: Analyzes the distribution characteristics of the Odds Ratio for each species. Odd Ratios are binned at 0.1 intervals (0–5.0 and >5.0), and the number of GO terms in each bin is counted to generate an area-filled line chart.
 
-**同时输出**: `result/species_odd_ratio_distribution_table.csv` — 可用于进一步统计分析的分布表。
+**Also outputs**: `result/species_odd_ratio_distribution_table.csv` — a distribution table for further statistical analysis.
 
-**图表特征**:
-- 每条线代表一个物种
-- X 轴：Odd Ratio 区间
-- Y 轴：频数
-- 支持数据缩放、还原、视图切换
+**Chart features**:
+- Each line represents one species
+- X-axis: Odds Ratio bin
+- Y-axis: frequency
+- Supports data zoom, restore, and view switching
 
-**命令行参数**:
+**Command-line arguments**:
 
-| 参数 | 默认值 | 说明 |
+| Parameter | Default | Description |
 |------|--------|------|
-| `--path` | `result` | 结果根目录 |
+| `--path` | `result` | Results root directory |
 
-**输出**: `result/species_odd_ratio_distribution_white.html`
+**Output**: `result/species_odd_ratio_distribution_white.html`
 
 ---
 
-### Part 4: GO 通路层次树
+### Part 4: GO Pathway Hierarchical Tree
 
-**脚本**: `part4_pathway_tree.py`
+**Script**: `part4_pathway_tree.py`
 
-**功能**: 针对特定的 GO term（如 "lignin metabolic process"），以该 term 在所有物种中的 `p_avoidance` 值作为节点值，构建从总节点 → 目 → 科 → 属 → 物种的层级树形图。
+**Function**: For a specific GO term (e.g., "lignin metabolic process"), uses its `p_avoidance` value across all species as node values to build a hierarchical tree diagram from the root node → Order → Family → Genus → Species.
 
-**节点颜色规则**:
-- `p_avoidance > 0.5`：红色渐变（越红表示越显著富集）
-- `p_avoidance < 0.5`：蓝色渐变（越蓝表示越显著避离）
-- `p_avoidance ≈ 0.5`：灰色（不显著）
+**Node color rules**:
+- `p_avoidance > 0.5`: Red gradient (redder = more significantly enriched)
+- `p_avoidance < 0.5`: Blue gradient (bluer = more significantly avoided)
+- `p_avoidance ≈ 0.5`: Gray (not significant)
 
-**连线颜色规则**:
-- 子节点 > 父节点：红色（趋势增强）
-- 子节点 < 父节点：蓝色（趋势减弱）
-- 差异很小：灰色
+**Connecting line color rules**:
+- Child node > Parent node: Red (trend strengthening)
+- Child node < Parent node: Blue (trend weakening)
+- Small difference: Gray
 
-**命令行参数**:
+**Command-line arguments**:
 
-| 参数 | 默认值 | 说明 |
+| Parameter | Default | Description |
 |------|--------|------|
-| `--path` | `result` | 结果根目录 |
-| `--obo` | `go-basic.obo` | GO OBO 文件 |
-| `--species_info` | `info_datadownload.tsv` | 物种分类文件 |
-| `--go_term` | `lignin metabolic process` | 目标 GO term 名称 |
+| `--path` | `result` | Results root directory |
+| `--obo` | `go-basic.obo` | GO OBO file |
+| `--species_info` | `info_datadownload.tsv` | Species taxonomy file |
+| `--go_term` | `lignin metabolic process` | Target GO term name |
 
-**输出**:
-- `tree_result/(目标GO)_hierarchical_tree.html`
-- `tree_result/(目标GO)_hierarchical_tree.png`（需安装 snapshot-selenium）
+**Output**:
+- `tree_result/(target_GO)_hierarchical_tree.html`
+- `tree_result/(target_GO)_hierarchical_tree.png` (requires snapshot-selenium)
 
 ---
 
-### Part 5: 生物学桑基图
+### Part 5: Biological Sankey Diagram
 
-**脚本**: `part5_sankey_diagram.py`
+**Script**: `part5_sankey_diagram.py`
 
-**功能**: 与 Part 4 类似，但使用桑基图（Sankey Diagram）展示特定 GO term 下，基因数量从目 (Order) → 科 (Family) → 属 (Genus) → 种 (Species) 的流动关系。连线的宽度正比于流经该路径的基因数量。
+**Function**: Similar to Part 4, but uses a Sankey Diagram to show the flow of gene counts from Order → Family → Genus → Species for a specific GO term. The width of the links is proportional to the number of genes flowing along that path.
 
-**命令行参数**:
+**Command-line arguments**:
 
-| 参数 | 默认值 | 说明 |
+| Parameter | Default | Description |
 |------|--------|------|
-| `--path` | `result` | 结果根目录 |
-| `--obo` | `go-basic.obo` | GO OBO 文件 |
-| `--species_info` | `info_datadownload.tsv` | 物种分类文件 |
-| `--go_term` | `lignin metabolic process` | 目标 GO term 名称 |
+| `--path` | `result` | Results root directory |
+| `--obo` | `go-basic.obo` | GO OBO file |
+| `--species_info` | `info_datadownload.tsv` | Species taxonomy file |
+| `--go_term` | `lignin metabolic process` | Target GO term name |
 
-**输出**:
-- `sankey_result/(目标GO)_biology_sankey.html`
-- `species.tsv`（中间文件）
+**Output**:
+- `sankey_result/(target_GO)_biology_sankey.html`
+- `species.tsv` (intermediate file)
 
 ---
 
-### Part 6: 多物种雷达图
+### Part 6: Multi-Species Radar Chart
 
-**脚本**: `part6_radar_plot.py`
+**Script**: `part6_radar_plot.py`
 
-**功能**: 选择多个 GO term 和多个物种，以 `p_avoidance` 值作为雷达图的维度值，直观比较不同物种在多个生物学通路中的富集/避离模式。
+**Function**: Select multiple GO terms and multiple species, using the `p_avoidance` value as the dimension values of the radar chart to intuitively compare the enrichment/avoidance patterns of different species across multiple biological pathways.
 
-**适用场景**:
-- 比较关键物种在核心代谢通路中的表现
-- 快速识别物种特异性的通路富集模式
+**Applicable scenarios**:
+- Comparing the performance of key species in core metabolic pathways
+- Quickly identifying species-specific pathway enrichment patterns
 
-**命令行参数**:
+**Command-line arguments**:
 
-| 参数 | 默认值 | 说明 |
+| Parameter | Default | Description |
 |------|--------|------|
-| `--path` | `result` | 结果根目录 |
-| `--go_term` | `GO_term.txt` | GO term 列表文件 |
-| `--species_term` | `species_term.txt` | 物种列表文件 |
-| `--output` | `radar_output.html` | 输出 HTML 文件名 |
+| `--path` | `result` | Results root directory |
+| `--go_term` | `GO_term.txt` | GO term list file |
+| `--species_term` | `species_term.txt` | Species list file |
+| `--output` | `radar_output.html` | Output HTML filename |
 
-**输出**: `radar_output.html`
+**Output**: `radar_output.html`
 
 ---
 
-### Part 7: 层次聚类分析
+### Part 7: Hierarchical Clustering Analysis
 
-**脚本**: `part7_hierarchical_clustering.py`
+**Script**: `part7_hierarchical_clustering.py`
 
-**功能**: 以物种为列、GO term 为行、`p_enrichment` 为值构建矩阵，对每个物种的 p 值向量进行标准化后，使用 Ward 方法进行层次聚类，生成树状图 (Dendrogram)。
+**Function**: Builds a matrix with species as columns, GO terms as rows, and `p_enrichment` as values; standardizes the p-value vector of each species and performs hierarchical clustering using the Ward method to generate a dendrogram.
 
-**统计方法**:
-- 标准化：`StandardScaler`（按物种方向 z-score 标准化）
-- 聚类方法：`Ward` 最小方差法
-- 颜色：根据指定聚类数自动从 `tab20` 调色板选取
+**Statistical methods**:
+- Standardization: `StandardScaler` (z-score standardization along the species direction)
+- Clustering method: `Ward` minimum variance method
+- Colors: automatically selected from the `tab20` palette based on the specified number of clusters
 
-**命令行参数**:
+**Command-line arguments**:
 
-| 参数 | 默认值 | 说明 |
+| Parameter | Default | Description |
 |------|--------|------|
-| `--path` | `result` | 结果根目录 |
-| `--batch` | `species` | 分析层级 (species / family_e_1 / family_e_2 / family_e_3) |
-| `--n_colors` | `16` | 聚类颜色数 (最大 32) |
+| `--path` | `result` | Results root directory |
+| `--batch` | `species` | Analysis level (species / family_e_1 / family_e_2 / family_e_3) |
+| `--n_colors` | `16` | Number of cluster colors (max 32) |
 
-**输出**: `result/{batch}/dendrogram.pdf`
+**Output**: `result/{batch}/dendrogram.pdf`
 
 ---
 
-## 配置文件 conf.py
+## Configuration File conf.py
 
-EvoScope 的所有默认参数集中在 `src/evoscope/conf.py` 中。你可以直接修改该文件，或在命令行中使用参数覆盖。
+All default parameters for EvoScope are centralized in `src/evoscope/conf.py`. You can modify this file directly, or override parameters on the command line.
 
 ```python
 from evoscope.conf import Config
 
-# 查看所有默认配置
+# View all default configurations
 print(Config.RESULT_DIR)        # "result"
 print(Config.ES_WEIGHTS)        # {"wp": 0.5, "wOR": 0.3, "wg": 0.2}
 print(Config.HYPERGEOM_ALPHA)   # 0.05
 
-# 创建输出目录
+# Create output directories
 Config.ensure_dirs()
 ```
 
-**重要配置项**:
+**Important configuration items**:
 
-| 配置项 | 默认值 | 说明 |
+| Configuration Item | Default | Description |
 |--------|--------|------|
-| `RESULT_DIR` | `"result"` | 结果输出目录 |
-| `ANNOTATION_FILE` | `"eggnog/merge.emapper.annotations"` | 注释文件路径 |
-| `FASTA_DIR` | `"pep"` | FASTA 目录 |
-| `SPECIES_INFO` | `"info_datadownload.tsv"` | 物种分类文件 |
-| `GO_COLUMN` | `"GOs"` | GO 注释列 |
-| `OBO_FILE` | `"go-basic.obo"` | GO 本体文件 |
-| `ES_WEIGHTS` | `{"wp": 0.5, ...}` | 富集评分权重 |
-| `HYPERGEOM_ALPHA` | `0.05` | 显著性阈值 |
-| `CHUNK_SIZE` | `10000` | 大文件分块处理大小 |
+| `RESULT_DIR` | `"result"` | Results output directory |
+| `ANNOTATION_FILE` | `"eggnog/merge.emapper.annotations"` | Annotation file path |
+| `FASTA_DIR` | `"pep"` | FASTA directory |
+| `SPECIES_INFO` | `"info_datadownload.tsv"` | Species taxonomy file |
+| `GO_COLUMN` | `"GOs"` | GO annotation column |
+| `OBO_FILE` | `"go-basic.obo"` | GO ontology file |
+| `ES_WEIGHTS` | `{"wp": 0.5, ...}` | Enrichment score weights |
+| `HYPERGEOM_ALPHA` | `0.05` | Significance threshold |
+| `CHUNK_SIZE` | `10000` | Chunk size for processing large files |
 
 ---
 
-## 一键运行完整流程
+## Run the Full Pipeline in One Command
 
-`run_pipeline.py` 封装了 Part 1-7 的完整调用链，自动按顺序执行所有步骤。
+`run_pipeline.py` wraps the complete call chain of Parts 1–7 and automatically executes all steps in order.
 
 ```bash
 python -m evoscope.run_pipeline \
@@ -541,9 +541,9 @@ python -m evoscope.run_pipeline \
   --hier_n_colors 16
 ```
 
-**参数与 Part 1-7 的对应关系**:
+**Correspondence between parameters and Parts 1–7**:
 
-| run_pipeline 参数 | 对应模块 | 原脚本参数 |
+| run_pipeline parameter | Corresponding module | Original script parameter |
 |-------------------|----------|------------|
 | `--anno` | Part 1 | `--anno` |
 | `--folder_path` | Part 1 | `--folder_path` |
@@ -560,25 +560,25 @@ python -m evoscope.run_pipeline \
 
 ---
 
-## 输出文件说明
+## Output File Description
 
-运行完整流程后，项目目录结构如下：
+After running the full pipeline, the project directory structure is as follows:
 
 ```
 project/
-├── result/                           # 核心分析结果
+├── result/                           # Core analysis results
 │   ├── family_e_1/
-│   │   └── test.csv                  # family_e_1 富集结果
+│   │   └── test.csv                  # family_e_1 enrichment results
 │   ├── family_e_2/
 │   │   └── test.csv
 │   ├── family_e_3/
 │   │   └── test.csv
 │   ├── species/
-│   │   ├── test.csv                  # 物种富集结果
-│   │   └── dendrogram.pdf            # 层次聚类树状图
+│   │   ├── test.csv                  # Species enrichment results
+│   │   └── dendrogram.pdf            # Hierarchical clustering dendrogram
 │   ├── species_trend_three_modules_with_ratio.html    # Part 2
 │   ├── species_odd_ratio_distribution_white.html      # Part 3
-│   └── species_odd_ratio_distribution_table.csv       # Part 3 数据表
+│   └── species_odd_ratio_distribution_table.csv       # Part 3 data table
 │
 ├── tree_result/
 │   └── (lignin metabolic process)_hierarchical_tree.html   # Part 4
@@ -586,49 +586,49 @@ project/
 ├── sankey_result/
 │   └── (lignin metabolic process)_biology_sankey.html      # Part 5
 │
-├── radar_output.html                 # Part 6 雷达图
+├── radar_output.html                 # Part 6 radar chart
 │
-├── merged_df.tsv                     # Part 1 中间文件
-└── species.tsv                       # Part 5 中间文件
+├── merged_df.tsv                     # Part 1 intermediate file
+└── species.tsv                       # Part 5 intermediate file
 ```
 
 ---
 
-## 常见问题
+## FAQ
 
-### Q1: Part 1 运行速度很慢怎么办？
+### Q1: What if Part 1 runs slowly?
 
-**A**: Part 1 的超几何检验需要遍历每个分组中的每个 GO term，计算量较大。可以通过以下方式优化：
-- 确保安装了 `tqdm` 以查看进度
-- 减少物种数量或 GO term 数量（过滤低频次 GO）
-- 使用更高性能的 CPU 或并行计算版本（未来版本将支持）
+**A**: Part 1's hypergeometric test iterates over every GO term in each group, which is computationally intensive. You can optimize via the following:
+- Make sure `tqdm` is installed to view progress
+- Reduce the number of species or GO terms (filter out low-frequency GOs)
+- Use a higher-performance CPU or a parallelized version (to be supported in future versions)
 
-### Q2: 如何更改富集评分的权重？
+### Q2: How do I change the weights of the enrichment score?
 
-**A**: 两种方式：
-1. 命令行参数：`--wp 0.6 --wOR 0.2 --wg 0.2`
-2. 修改 `conf.py` 中的 `ES_WEIGHTS`
+**A**: Two ways:
+1. Command-line arguments: `--wp 0.6 --wOR 0.2 --wg 0.2`
+2. Modify `ES_WEIGHTS` in `conf.py`
 
-### Q3: Part 4/5 中的 GO term 名称不匹配怎么办？
+### Q3: What if the GO term name doesn't match in Part 4/5?
 
-**A**: 确保：
-1. `go-basic.obo` 文件已正确下载
-2. `--go_term` 参数中的名称与 OBO 文件中的 `name` 字段完全一致（区分大小写）
-3. 该 GO term 确实存在于你的注释数据中
+**A**: Ensure that:
+1. The `go-basic.obo` file has been correctly downloaded
+2. The name in the `--go_term` argument exactly matches the `name` field in the OBO file (case-sensitive)
+3. The GO term actually exists in your annotation data
 
-### Q4: 如何分析 KEGG 通路而不是 GO？
+### Q4: How do I analyze KEGG pathways instead of GO?
 
-**A**: 将 `--column` 参数改为注释文件中的 KEGG 列名（如 `--column KEGG_ko`），同时需要提供 KEGG 通路的本体映射文件替代 `go-basic.obo`。
+**A**: Change the `--column` argument to the KEGG column name in the annotation file (e.g., `--column KEGG_ko`), and provide a KEGG pathway ontology mapping file in place of `go-basic.obo`.
 
-### Q5: 如何为更多或更少的分类层级做分析？
+### Q5: How do I analyze more or fewer taxonomic levels?
 
-**A**: 修改 `conf.py` 中的 `FAMILY_COLUMNS` 列表，并确保 `info_datadownload.tsv` 包含相应的列。注意 Part 4/5 的层级逻辑（总节点 → family_e_1 → family_e_2 → family_e_3 → species）是固定的，修改需同步调整相关脚本。
+**A**: Modify the `FAMILY_COLUMNS` list in `conf.py` and ensure `info_datadownload.tsv` contains the corresponding columns. Note that the hierarchy logic of Part 4/5 (root node → family_e_1 → family_e_2 → family_e_3 → species) is fixed; modifications require synchronizing changes in the related scripts.
 
 ---
 
-## 引用
+## Citation
 
-如果您在研究中使用了 EvoScope，请引用：
+If you use EvoScope in your research, please cite:
 
 ```bibtex
 @software{evoscope2024,
@@ -641,12 +641,12 @@ project/
 
 ---
 
-## 许可
+## License
 
-本项目采用 [MIT License](LICENSE) 开源许可。
+This project is released under the [MIT License](LICENSE).
 
 ---
 
-## 联系方式
+## Contact
 
-如有问题或建议，欢迎提交 [Issue](https://github.com/yourusername/evoscope/issues) 或 [Pull Request](https://github.com/yourusername/evoscope/pulls)。
+If you have questions or suggestions, feel free to submit an [Issue](https://github.com/yourusername/evoscope/issues) or a [Pull Request](https://github.com/yourusername/evoscope/pulls).
