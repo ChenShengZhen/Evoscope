@@ -1,0 +1,35 @@
+python3 main_code_part1_enrichment_analysis.py \
+  --anno eggnog/merge.emapper.annotations \
+  --folder_path pep \
+  --species_family info_datadownload.tsv \
+  --column GOs
+
+python3 main_code_part2_species_trend_ratio_bar.py --path result
+
+python3 main_code_part3_species_trend_line.py --path result
+
+python3 main_code_part4_pathway_tree.py \
+  --path result \
+  --obo go-basic.obo \
+  --species_info info_datadownload.tsv \
+  --go_term "lignin metabolic process"
+
+python3 main_code_part5_sankey_diagram.py \
+  --path result \
+  --obo go-basic.obo \
+  --species_info info_datadownload.tsv \
+  --go_term "lignin metabolic process"
+
+python3 main_code_part6_radar_plot.py \
+  --path result \
+  --go_term GO_term.txt \
+  --species_term species_term.txt \
+  --output radar_lipid.html
+
+python3 main_code_part7_hierarchical_clustering.py \
+  --path result \
+  --batch species \
+  --n_colors 16
+
+# Use the combined runner to execute steps 1-7 in order
+python3 main_code_run_all.py
