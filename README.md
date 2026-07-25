@@ -3,7 +3,7 @@
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**EvoScope** is a GO (Gene Ontology) enrichment analysis and multi-species trend visualization toolkit designed for comparative genomics. Starting from the proteome data of multiple species, it performs hypergeometric enrichment tests and generates a suite of interactive visualizations, helping researchers intuitively compare the evolutionary trends of different species across specific biological pathways.
+**EvoScope** is a enrichment analysis and multi-species trend visualization toolkit designed for comparative genomics. Starting from the proteome data of multiple species, it performs hypergeometric enrichment tests and generates a suite of interactive visualizations, helping researchers intuitively compare the evolutionary trends of different species across specific biological pathways.
 
 ---
 
